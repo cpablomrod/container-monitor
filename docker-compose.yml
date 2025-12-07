@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: enterprise-web
+    ports:
+      - "8080:80"
+    mem_limit: 128m
+    cpus: 0.5
+
+  redis:
+    image: redis:alpine
+    container_name: enterprise-cache
+    mem_limit: 128m
+    cpus: 0.5
+    command: redis-server --maxmemory 64mb
+
+  postgres:
+    image: postgres:alpine
+    container_name: enterprise-db
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: testdb
+    mem_limit: 256m
+    cpus: 0.5
+
+  busybox:
+    image: busybox:latest
+    container_name: enterprise-worker
+    command: sh -c "while true; do sleep 30; done"
+    mem_limit: 64m
+    cpus: 0.25
+
+  alpine-stress:
+    image: alpine:latest
+    container_name: enterprise-api
+    command: sh -c "apk add --no-cache stress-ng && stress-ng --cpu 1 --cpu-load 30 --timeout 24h"
+    mem_limit: 128m
+    cpus: 0.5
